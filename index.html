@@ -128,7 +128,6 @@ function build(i){
   let ny=Math.max(72,Math.min(148,y+[-32,-16,0,16,32][ri(0,4)])),gap=ri(26,ny<y?38:52);
   if(y>=100&&sr()<P.storm){add(x+gap-6,Math.min(y+22,158),ri(5,7)*8,'s');ny=y-24;gap=Math.min(gap,38)}   // armadilha: nuvem de raio embaixo
   else if(gap>=44&&sr()<P.storm)add(x+gap/2-16,Math.max(y,ny)+30,32,'s');
-  if(gap>=34&&sr()<P.storm*.7)add(x+gap/2-14,Math.min(y,ny)-58,28+ri(0,2)*8,'s');                  // raio no alto: cuidado com o pulo duplo
   const w=ri(7,13)*8;add(x+gap,ny,w,'n');
   if(sr()<.65)row(x+gap+10,ny-14,Math.min(4,(w-12)/14|0));
   if(ny>=110&&sr()<.3){add(x+gap+12,ny-46,Math.max(48,w-24),'n');row(x+gap+22,ny-60,3)}           // andar de cima
