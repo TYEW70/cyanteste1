@@ -29,7 +29,7 @@ button:focus-visible,canvas:focus-visible{outline:3px solid var(--acc);outline-o
 </style></head><body>
 <h1>Salto nas Nuvens</h1>
 <div class="cab"><canvas id="g" width="320" height="180" tabindex="0" aria-label="Jogo de plataforma nas nuvens"></canvas></div>
-<p class="help"><span><b>← →</b>andar</span><span><b>ESPAÇO</b>pular (segure para ir mais alto)</span><span><b>ENTER</b>começar</span></p>
+<p class="help"><span><b>← →</b>andar</span><span><b>ESPAÇO</b>pular · 2x no ar = pulo duplo</span><span><b>ENTER</b>começar</span></p>
 <div class="pad"><div><button data-k="l" aria-label="Esquerda">◀</button><button data-k="r" aria-label="Direita">▶</button></div><button class="j" data-k="j">PULAR</button></div>
 <script>
 {
@@ -50,18 +50,17 @@ const RB=['#ff4f6d','#ff9f3f','#ffe14f','#5fdc7a','#4fb3ff','#a77bff'];
 
 /* ---------- SPRITES ---------- */
 const SK='#ffd2a8',HAT='#ff4f6d',SH='#4fb3ff',SL='#2b86d6',PA='#3b4fc4',HR='#8a5a32',BO='#6a3a2a';
-function kid(f){return spr(10,15,R=>{
- R(1,7,6,4,SH);R(1,10,6,1,SL);
- if(f===0){R(1,11,2,3,PA);R(4,11,2,3,PA);R(1,14,3,1,BO);R(4,14,3,1,BO)}
- if(f===1){R(0,11,2,2,PA);R(0,13,3,1,BO);R(5,11,2,3,PA);R(5,14,3,1,BO)}
- if(f===2){R(2,11,2,3,PA);R(2,14,3,1,BO);R(4,11,2,2,PA);R(4,13,3,1,BO)}
- if(f===3){R(1,11,2,2,PA);R(1,13,3,1,BO);R(5,11,2,3,PA);R(5,14,3,1,BO)}
- R(1,2,6,5,SK);R(1,3,2,3,HR);R(5,3,1,2,'#222');R(7,4,1,1,SK);R(6,5,1,1,'#ff9a8a');R(4,6,2,1,'#c0604a');
- R(1,0,6,2,HAT);R(1,2,4,1,HAT);R(5,2,4,1,HAT); // boné com aba para a frente
- if(f===0){R(3,8,2,2,SL);R(3,10,2,1,SK)}
- if(f===1){R(5,8,2,2,SL);R(6,10,2,1,SK)}
- if(f===2){R(1,8,2,2,SL);R(0,10,2,1,SK)}
- if(f===3){R(6,6,2,2,SL);R(7,5,2,1,SK)}
+// Anjinho olhando para a DIREITA: asas nas costas (esquerda), rosto e nariz na frente (direita)
+function kid(f){const HA='#ffd86b',RO='#ffffff',RS='#dbe4ff',G='#ffe14f',WG='#eaf2ff';return spr(12,16,R=>{
+ const up=f===3,wy=up?4:(f===2?6:8);                                  // asas: cima no pulo, embaixo no chão
+ R(0,wy+1,3,3,WG);R(1,wy,3,2,WG);R(0,wy+4,2,1,WG);
+ if(f===0){R(4,15,2,1,SK);R(7,15,2,1,SK)} if(f===1){R(3,15,2,1,SK);R(8,15,2,1,SK)}
+ if(f===2){R(5,15,2,1,SK);R(6,15,2,1,SK)} if(f>=3){R(5,14,2,2,SK);R(7,14,2,1,SK)}
+ R(4,8,5,5,RO);R(3,12,7,3,RO);R(3,14,7,1,RS);R(4,10,5,1,G);           // túnica com faixa dourada
+ R(4,4,5,4,SK);R(4,3,5,1,HA);R(4,4,2,2,HA);R(9,5,1,1,SK);              // rosto + cabelo (nariz na frente)
+ R(7,5,1,1,'#222');R(8,6,1,1,'#ff9a8a');R(7,7,1,1,'#c0604a');
+ R(4,0,5,1,G);R(3,1,1,1,G);R(9,1,1,1,G);                               // auréola
+ if(up){R(8,7,2,1,SK);R(9,6,1,1,SK)} else if(f===1){R(7,9,2,2,SK)} else if(f===2){R(5,9,2,2,SK)} else {R(6,10,2,1,SK)}
 })}
 function uni(f,ch){const B=ch?'#f0d4ff':'#ffffff',S=ch?'#cfa6ef':'#dfe3ff',HV=ch?'#7a3fbf':'#ff8fd0',HN=ch?'#ff9f3f':'#ffd23f';
  return spr(25,19,R=>{
@@ -84,10 +83,12 @@ function pig(f){const P='#ffb3cf',P2='#f58fb3';return spr(22,16,R=>{
  R(18,6,4,3,'#ff8fb5');R(19,7,1,1,'#b04a70');R(21,7,1,1,'#b04a70');   // focinho NA FRENTE
  if(f){R(6,6,5,3,'#f4fbff');R(6,9,5,1,'#c9d7ff')} else {R(7,1,4,4,'#f4fbff');R(8,0,3,1,'#f4fbff')}
 })}
-const KID=[0,1,2,3].map(f=>pair(kid(f))),KZ=pair(tint(kid(3),'#fff36b'));
+const KID=[0,1,2,3,4].map(f=>pair(kid(f))),KZ=pair(tint(kid(3),'#fff36b'));
 const UNI=[0,1].map(f=>pair(uni(f,0))),UNC=[0,1].map(f=>pair(uni(f,1))),PIG=[0,1].map(f=>pair(pig(f)));
 const COIN=spr(7,7,R=>{const g='#ffd23f';R(2,0,3,1,g);R(1,1,5,1,g);R(0,2,7,3,g);R(1,5,5,1,g);R(2,6,3,1,g);R(3,2,1,3,'#e0a020');R(2,1,1,2,'#fff6b0')},'#a06a10');
 const heart=c=>spr(7,6,R=>{R(1,0,2,1,c);R(4,0,2,1,c);R(0,1,7,2,c);R(1,3,5,1,c);R(2,4,3,1,c);R(3,5,1,1,c);R(1,1,1,1,'#fff')},'#4a1030');
+const star=(a,b)=>spr(7,7,R=>{R(3,0,1,2,a);R(0,2,7,1,a);R(1,3,5,1,a);R(2,4,3,1,a);R(1,5,2,1,a);R(4,5,2,1,a);R(0,6,2,1,a);R(5,6,2,1,a);R(3,3,1,1,b);R(2,2,1,1,'#fff')},'#7a2a10');
+const STAR=star('#ffe14f','#ff9f3f'),STARR=star('#ff6f3f','#ffe14f');
 const HEART=heart('#ff4f6d'),HEMP=tint(heart('#000'),'#6a6488');
 function cloudImg(w,k){
  const pal={n:['#ffffff','#dde6ff','#9fb2ea'],c:['#d6cde3','#ab9fbf','#6f6288'],s:['#6c7190','#4c5068','#262838']}[k];
@@ -105,17 +106,17 @@ const BGC=cloudImg(70,'n');
 
 /* ---------- FASES ---------- */
 const PH=[
- {n:'Manhã de Algodão',sky:['#8fd3ff','#e6f6ff'],L:1500,dec:2.6,uni:3,ch:0,storm:.12,cd:3.4},
- {n:'Céu de Limonada',sky:['#6ec1ff','#fff1b8'],L:1800,dec:2.3,uni:4,ch:1,storm:.2,cd:3.1},
- {n:'Tarde Cor-de-Rosa',sky:['#ff9fc8','#ffe3b8'],L:2100,dec:2.05,uni:5,ch:2,storm:.27,cd:2.8},
- {n:'Pôr do Sol Elétrico',sky:['#7a5cff','#ff9f6b'],L:2400,dec:1.85,uni:6,ch:3,storm:.33,cd:2.5},
- {n:'Noite dos Unicórnios',sky:['#141a44','#5a3d8f'],L:2700,dec:1.65,uni:8,ch:4,storm:.4,cd:2.2}];
-let st='title',ph=0,T=0,cam=0,bank=0,got=0,hearts=3,banner=0,clearT=0,P=PH[0],clouds=[],coins=[],unis=[],beams=[],parts=[],pg=null,endX=W,pl=null;
+ {n:'Manhã de Algodão',sky:['#8fd3ff','#e6f6ff'],L:1500,dec:2.6,uni:3,ch:0,storm:.32,cd:3.4},
+ {n:'Céu de Limonada',sky:['#6ec1ff','#fff1b8'],L:1800,dec:2.3,uni:4,ch:1,storm:.4,cd:3.1},
+ {n:'Tarde Cor-de-Rosa',sky:['#ff9fc8','#ffe3b8'],L:2100,dec:2.05,uni:5,ch:2,storm:.5,cd:2.8},
+ {n:'Pôr do Sol Elétrico',sky:['#7a5cff','#ff9f6b'],L:2400,dec:1.85,uni:6,ch:3,storm:.58,cd:2.5},
+ {n:'Noite dos Unicórnios',sky:['#141a44','#5a3d8f'],L:2700,dec:1.65,uni:8,ch:4,storm:.65,cd:2.2}];
+let st='title',ph=0,T=0,cam=0,bank=0,got=0,hearts=3,banner=0,clearT=0,P=PH[0],clouds=[],bombs=[],booms=[],gcd=0,coins=[],unis=[],beams=[],parts=[],pg=null,endX=W,pl=null;
 let seed=1;const sr=()=>(seed=seed*16807%2147483647)/2147483647,rr=(a,b)=>a+sr()*(b-a),ri=(a,b)=>Math.floor(rr(a,b+1));
 const STARS=Array.from({length:40},(_,i)=>[(i*73)%W,(i*41)%110,i%3]);
 
 function build(i){
- P=PH[i];seed=7+i*4099;clouds=[];coins=[];unis=[];beams=[];parts=[];
+ P=PH[i];seed=7+i*4099;clouds=[];coins=[];unis=[];beams=[];parts=[];bombs=[];booms=[];gcd=0;
  const add=(x,y,w,k)=>{clouds.push({x,y,w,k,t:-1,gone:0,rt:0,fade:1,img:cloudImg(w,k==='s'?'s':'n'),crk:k==='n'?cloudImg(w,'c'):null})};
  const row=(x,y,n)=>{for(let k=0;k<n;k++)coins.push({x:x+k*14,y,got:0})};
  let x=0,y=128;add(0,y,136,'safe');row(64,y-14,3);x=136;
@@ -123,6 +124,7 @@ function build(i){
   let ny=Math.max(72,Math.min(148,y+[-32,-16,0,16,32][ri(0,4)])),gap=ri(26,ny<y?38:52);
   if(y>=100&&sr()<P.storm){add(x+gap-6,Math.min(y+22,158),ri(5,7)*8,'s');ny=y-24;gap=Math.min(gap,38)}   // armadilha: nuvem de raio embaixo
   else if(gap>=44&&sr()<P.storm)add(x+gap/2-16,Math.max(y,ny)+30,32,'s');
+  if(gap>=34&&sr()<P.storm*.7)add(x+gap/2-14,Math.min(y,ny)-58,28+ri(0,2)*8,'s');                  // raio no alto: cuidado com o pulo duplo
   const w=ri(7,13)*8;add(x+gap,ny,w,'n');
   if(sr()<.65)row(x+gap+10,ny-14,Math.min(4,(w-12)/14|0));
   if(ny>=110&&sr()<.3){add(x+gap+12,ny-46,Math.max(48,w-24),'n');row(x+gap+22,ny-60,3)}           // andar de cima
@@ -132,15 +134,15 @@ function build(i){
  pg={bx:fx+110,x:fx+110,by:fy-26,y:fy-26,t:0,f:1};endX=fx+176;
  const types=[];for(let k=0;k<P.uni;k++)types.push(k<P.ch?'c':'s');
  for(let k=types.length-1;k>0;k--){const j=ri(0,k);[types[k],types[j]]=[types[j],types[k]]}
- types.forEach((tp,k)=>{const hx=300+(k+.5)*(P.L-260)/P.uni+rr(-30,30),by=rr(16,50);unis.push({tp,hx,x:hx,y:by,by,vx:(sr()<.5?-1:1)*rr(24,38),f:1,s:'fly',st:0,cd:rr(1,P.cd),ph:sr()*6,ax:1,ay:0})});
- pl={x:40,y:113,vx:0,vy:0,f:1,g:0,cy:0,jb:0,inv:0,dead:0,zap:0,an:0};
+ types.forEach((tp,k)=>{const hx=320+(k+.5)*(P.L-300)/P.uni+rr(-15,15),by=rr(16,50);unis.push({tp,hx,x:hx,y:by,by,pc:rr(1.5,3.5),vx:(sr()<.5?-1:1)*rr(24,38),f:1,s:'fly',st:0,cd:rr(1,P.cd),ph:sr()*6,ax:1,ay:0})});
+ pl={x:40,y:113,vx:0,vy:0,f:1,g:0,dj:1,fl:0,cy:0,jb:0,inv:0,dead:0,zap:0,an:0};
  got=0;hearts=3;cam=0;banner=2.6;
 }
 function start(i){ph=i;build(i);st='play';K.jp=0}
 
 /* ---------- SOM ---------- */
 let ac=null;function unlock(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume().catch(()=>{})}
-const SN={jump:['square',320,640,.12,.06],coin:['square',988,1480,.1,.05],hurt:['sawtooth',320,70,.32,.08],zap:['sawtooth',1200,50,.5,.08],laser:['triangle',1400,260,.4,.07],charge:['triangle',180,520,.35,.04],dash:['square',600,200,.25,.04],crack:['square',140,50,.18,.05],plim:['sine',1568,1568,.35,.14],plim2:['sine',2093,2093,.5,.14]};
+const SN={jump2:['square',520,980,.13,.05],poop:['square',120,55,.2,.07],boom:['sawtooth',220,35,.4,.1],jump:['square',320,640,.12,.06],coin:['square',988,1480,.1,.05],hurt:['sawtooth',320,70,.32,.08],zap:['sawtooth',1200,50,.5,.08],laser:['triangle',1400,260,.4,.07],charge:['triangle',180,520,.35,.04],dash:['square',600,200,.25,.04],crack:['square',140,50,.18,.05],plim:['sine',1568,1568,.35,.14],plim2:['sine',2093,2093,.5,.14]};
 function snd(n){if(!ac)return;try{const s=SN[n],t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type=s[0];o.frequency.setValueAtTime(s[1],t);o.frequency.exponentialRampToValueAtTime(s[2],t+s[3]);g.gain.setValueAtTime(s[4],t);g.gain.exponentialRampToValueAtTime(.001,t+s[3]);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+s[3])}catch(e){}}
 
 /* ---------- ENTRADA ---------- */
@@ -163,7 +165,7 @@ document.querySelectorAll('.pad button').forEach(b=>{const k=b.dataset.k,off=()=
 const hit=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
 const pbox=()=>({x:pl.x,y:pl.y,w:8,h:15});
 function burst(x,y,n,cols,sp,life,gr=0){for(let i=0;i<n;i++){const a=Math.random()*6.28,v=Math.random()*sp;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:life*(.5+Math.random()*.5),c:cols[i%cols.length],gr})}}
-function hurt(){if(pl.inv>0||pl.dead)return;hearts--;snd('hurt');pl.inv=1.4;pl.vy=-200;burst(pl.x+4,pl.y+7,10,['#fff','#ff4f6d'],60,.5);if(hearts<=0){pl.dead=1;pl.vx=0;pl.why='O arco-iris te pegou!'}}
+function hurt(){if(pl.inv>0||pl.dead)return;hearts--;snd('hurt');pl.inv=1.4;pl.vy=-200;burst(pl.x+4,pl.y+7,10,['#fff','#ff4f6d'],60,.5);if(hearts<=0){pl.dead=1;pl.vx=0;pl.why='Os unicornios te pegaram!'}}
 function zap(){pl.why='Choque da nuvem de raio!';pl.dead=1;pl.zap=1.3;pl.vy=-170;pl.vx=0;hearts=0;snd('zap');burst(pl.x+4,pl.y+14,16,['#fff36b','#fff'],90,.5)}
 const mouth=u=>[u.f>0?u.x+25.5:u.x+1.5,u.y+8.5];
 function upP(dt){
@@ -172,23 +174,26 @@ function upP(dt){
  const dir=K.r-K.l,a=p.g?900:650,tg=dir*100;if(dir)p.f=dir;
  p.vx=p.vx<tg?Math.min(tg,p.vx+a*dt):Math.max(tg,p.vx-a*dt);
  p.cy=p.g?.1:p.cy-dt;p.jb-=dt;if(K.jp){p.jb=.13;K.jp=0}
- if(p.jb>0&&p.cy>0){p.vy=-300;p.jb=0;p.cy=0;p.g=0;snd('jump')}
+ if(p.jb>0&&p.cy>0){p.vy=-300;p.jb=0;p.cy=0;p.g=0;p.dj=1;snd('jump')}
+ else if(p.jb>0&&p.dj&&!p.g){p.vy=-270;p.jb=0;p.dj=0;p.fl=.4;snd('jump2');burst(p.x+4,p.y+12,8,['#fff','#eaf2ff','#ffe14f'],50,.45,60)}
+ p.fl-=dt;
  if(!K.j&&p.vy<-110)p.vy=-110;
  p.vy=Math.min(p.vy+800*dt,420);
  p.x=Math.max(0,Math.min(endX-8,p.x+p.vx*dt));
  const pb=p.y+15;p.y+=p.vy*dt;p.g=0;
  if(p.vy>=0)for(const c of clouds){if(c.gone)continue;
   if(p.x+8>c.x+3&&p.x<c.x+c.w-3&&pb<=c.y+2&&p.y+15>=c.y){if(c.k==='s'){zap();return}
-   p.y=c.y-15;p.vy=0;p.g=1;if(c.k==='n'&&c.t<0){c.t=0;snd('crack')}break}}
+   p.y=c.y-15;p.vy=0;p.g=1;p.dj=1;if(c.k==='n'&&c.t<0){c.t=0;snd('crack')}break}}
  for(const c of clouds)if(c.k==='s'&&!c.gone&&p.x+8>c.x+4&&p.x<c.x+c.w-4&&p.y+15>c.y+1&&p.y<c.y+9){zap();return}
  if(p.y>H+8){p.dead=1}
 }
 function upU(u,dt){
  const pcx=pl.x+4,pcy=pl.y+7,dx=pcx-(u.x+13),dy=pcy-(u.y+10);u.st+=dt;u.ph+=dt;
  if(u.s==='fly'){
-  u.x+=u.vx*dt;if(u.x>u.hx+70)u.vx=-Math.abs(u.vx);if(u.x<u.hx-70)u.vx=Math.abs(u.vx);u.f=u.vx>0?1:-1;
+  u.x+=u.vx*dt;if(u.x>u.hx+50)u.vx=-Math.abs(u.vx);if(u.x<u.hx-50)u.vx=Math.abs(u.vx);u.f=u.vx>0?1:-1;
   u.y+=(u.by+Math.sin(u.ph*2)*6-u.y)*Math.min(1,dt*3);u.cd-=dt;
-  if(u.cd<=0&&!pl.dead&&Math.abs(dx)<170&&u.x-cam>-6&&u.x-cam<W-20){u.s=u.tp==='s'?'aim':'wind';u.st=0;u.f=dx>0?1:-1;snd('charge')}
+  u.pc-=dt;if(u.pc<=0&&!pl.dead&&Math.abs(dx)<190&&u.x-cam>-6&&u.x-cam<W-20){u.pc=rr(2.4,4.2)-ph*.2;bombs.push({x:u.f>0?u.x+4:u.x+20,y:u.y+12,vx:-u.f*25,vy:10,t:0});snd('poop');burst(u.f>0?u.x+5:u.x+21,u.y+13,5,['#fff','#ffe14f'],25,.3)} // estrela sai do bumbum (atrás)
+  if(u.cd<=0&&gcd<=0&&!unis.some(o=>o!==u&&o.s!=='fly')&&!pl.dead&&Math.abs(dx)<170&&u.x-cam>-6&&u.x-cam<W-20){u.s=u.tp==='s'?'aim':'wind';u.st=0;u.f=dx>0?1:-1;snd('charge');gcd=1.1}
  }else if(u.s==='aim'){u.f=dx>0?1:-1;
   if(u.st<.5){const m=mouth(u),ax=pcx-m[0],ay=pcy-m[1],l=Math.hypot(ax,ay)||1;u.ax=ax/l;u.ay=ay/l;if(u.ax*u.f<.15){u.ax=.15*u.f;const n=Math.hypot(u.ax,u.ay);u.ax/=n;u.ay/=n}}
   if(u.st>.85){u.s='fire';u.st=0;const m=mouth(u);beams.push({ox:m[0],oy:m[1],dx:u.ax,dy:u.ay,t:0});snd('laser')}
@@ -196,7 +201,7 @@ function upU(u,dt){
   if(u.st>.5){u.s='fly';u.cd=P.cd*rr(.8,1.2)}
  }else if(u.s==='wind'){u.f=dx>0?1:-1;if(u.st<.45){const l=Math.hypot(dx,dy)||1;u.ax=dx/l;u.ay=dy/l}if(u.st>.65){u.s='dash';u.st=0;snd('dash')}
  }else if(u.s==='dash'){u.x+=u.ax*230*dt;u.y+=u.ay*230*dt;u.f=u.ax>0?1:-1;if(Math.random()<.6)parts.push({x:u.x+13-u.f*10,y:u.y+10,vx:0,vy:0,l:.35,c:'#ff8fd0',gr:0});if(u.st>.75){u.s='back';u.st=0}
- }else if(u.s==='back'){const bx=Math.max(u.hx-70,Math.min(u.hx+70,u.x)),hx=bx-u.x,vy=u.by-u.y;
+ }else if(u.s==='back'){const bx=Math.max(u.hx-50,Math.min(u.hx+50,u.x)),hx=bx-u.x,vy=u.by-u.y;
   if(Math.abs(hx)>1){u.f=hx>0?1:-1;u.x+=Math.sign(hx)*Math.min(Math.abs(hx),60*dt)}
   u.y+=Math.sign(vy)*Math.min(Math.abs(vy),60*dt);
   if(Math.abs(hx)<=1&&Math.abs(vy)<1){u.s='fly';u.vx=u.f*Math.abs(u.vx);u.cd=P.cd*rr(.8,1.2)}}
@@ -211,7 +216,14 @@ function update(dt){
    else if(c.gone){c.rt-=dt;if(c.rt<=0&&!(pl.x+8>c.x&&pl.x<c.x+c.w&&pl.y+15>c.y-6&&pl.y<c.y+14)){c.gone=0;c.t=-1;c.fade=0}}}
   for(const u of unis)upU(u,dt);
   for(const b of beams){b.t+=dt;b.len=Math.min(1,b.t/.12)*300;if(b.t>.04&&b.t<.48&&!pl.dead&&segDist(pl.x+4,pl.y+7,b,b.len)<7)hurt()}
-  beams=beams.filter(b=>b.t<.55);
+  beams=beams.filter(b=>b.t<.55);gcd-=dt;
+  for(const b of bombs){b.t+=dt;b.vy=Math.min(b.vy+220*dt,260);const oy=b.y;b.x+=b.vx*dt;b.y+=b.vy*dt;let c0=null;
+   for(const c of clouds)if(!c.gone&&b.x+6>c.x+2&&b.x<c.x+c.w-2&&oy+7<=c.y+2&&b.y+7>=c.y){c0=c;break}
+   if(c0||(!pl.dead&&hit({x:b.x,y:b.y,w:7,h:7},pbox()))||b.y>H+10){b.dead=1;if(b.y<=H+10){
+    snd('boom');booms.push({x:b.x+3,y:b.y+4,t:0});burst(b.x+3,b.y+4,22,['#ffe14f','#ff9f3f','#fff','#ff4f6d'],110,.45);
+    if(!pl.dead&&Math.hypot(pl.x+4-b.x-3,pl.y+8-b.y-4)<20)hurt();
+    if(c0&&c0.k==='n')c0.t=Math.min(P.dec*.95,Math.max(c0.t,0)+P.dec*.35)}}}
+  bombs=bombs.filter(b=>!b.dead);for(const o of booms)o.t+=dt;booms=booms.filter(o=>o.t<.3);
   for(const c of coins)if(!c.got&&Math.abs(pl.x+4-c.x-3)<8&&Math.abs(pl.y+7-c.y-3)<11){c.got=1;got++;snd('coin');burst(c.x+3,c.y+3,6,['#ffd23f','#fff6b0'],40,.35)}
   if(!pl.dead&&hit({x:pg.x+3,y:pg.y+3,w:19,h:13},pbox())){st='clear';clearT=0;bank+=got;got=0;snd('plim');setTimeout(()=>snd('plim2'),130);burst(pg.x+12,pg.y+8,30,RB.concat(['#fff']),90,1,40)}
   banner-=dt;
@@ -251,8 +263,10 @@ function draw(){
  if(st==='play'&&(T*3|0)%2)txt('?',Math.round(pg.x+12),Math.round(pg.y-12),'#ff8fd0');
  for(const u of unis)drawU(u);
  for(const b of beams)drawBeam(b);
- const p=pl;if(!(p.inv>0&&!p.dead&&(T*20|0)%2)){let fr=p.g?(Math.abs(p.vx)>10?1+((p.an*8|0)%2):0):3;
-  const im=p.zap>0&&(T*16|0)%2?KZ[p.f]:KID[fr][p.f];ctx.drawImage(im,Math.round(p.f>0?p.x-1:p.x-3),Math.round(p.y-1))}
+ for(const b of bombs)ctx.drawImage((T*10|0)%2?STAR:STARR,Math.round(b.x),Math.round(b.y));
+ for(const o of booms){ctx.strokeStyle='rgba(255,240,150,'+(1-o.t/.3)+')';ctx.lineWidth=2;ctx.beginPath();ctx.arc(o.x,o.y,4+o.t*60,0,7);ctx.stroke()}
+ const p=pl;if(!(p.inv>0&&!p.dead&&(T*20|0)%2)){let fr=p.g?(Math.abs(p.vx)>10?1+((p.an*8|0)%2):0):(((T*(p.fl>0?22:7))|0)%2?3:4);
+  const im=p.zap>0&&(T*16|0)%2?KZ[p.f]:KID[fr][p.f];ctx.drawImage(im,Math.round(p.f>0?p.x-3:p.x-2),Math.round(p.y-1))}
  for(const q of parts){ctx.globalAlpha=Math.min(1,q.l*3);ctx.fillStyle=q.c;ctx.fillRect(Math.round(q.x),Math.round(q.y),2,2)}ctx.globalAlpha=1;
  ctx.restore();
  for(let i=0;i<3;i++)ctx.drawImage(i<hearts?HEART:HEMP,6+i*11,6);
@@ -271,7 +285,7 @@ function titleScreen(){
  ctx.drawImage(UNC[((T*6+1)|0)%2]['-1'],120,14+Math.sin(T*2+1)*2);
  ctx.drawImage(KID[0]['1'],46,50);ctx.drawImage(PIG[((T*8)|0)%2]['1'],92,40+Math.sin(T*2.6)*2);ctx.restore();
  txt('SALTO NAS',W/2,30,'#fff',16);txt('NUVENS',W/2,50,'#ffe14f',16);
- txt('Pule de nuvem em nuvem,',W/2,148,'#2a1f4a');txt('fuja do arco-íris e ache o porco!',W/2,158,'#2a1f4a');
+ txt('Pule de nuvem em nuvem,',W/2,148,'#2a1f4a');txt('fuja do arco-íris e das estrelas-bomba!',W/2,158,'#2a1f4a');
  if((T*2|0)%2)txt('ENTER ou toque para jogar',W/2,170,'#fff');
 }
 let last=performance.now();
