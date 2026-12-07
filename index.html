@@ -136,13 +136,14 @@ function usePower(){if(pl.dead)return;let it=ITEMS[sel];if(!inv[it.id]){nextPowe
  if(it.id==='fl'){pl.fly=5;pl.dj=1}
  if(it.id==='bl'){for(const u of unis)if(Math.abs(u.x+13-pl.x)<260){u.s='dizzy';u.st=0}beams=[];bombs=[]}
  inv[it.id]--;if(!inv[it.id])nextPower(1);save();snd('plim');setTimeout(()=>snd('plim2'),110);toast(it.n+'!');burst(pl.x+4,pl.y+7,14,['#fff','#ffe14f','#7fd4ff'],70,.5)}
+let taken=new Set(),takenPh=-1;
 let seed=1;const sr=()=>(seed=seed*16807%2147483647)/2147483647,rr=(a,b)=>a+sr()*(b-a),ri=(a,b)=>Math.floor(rr(a,b+1));
 const STARS=Array.from({length:40},(_,i)=>[(i*73)%W,(i*41)%110,i%3]);
 
 function build(i){
  P=PH[i];seed=7+i*4099;clouds=[];coins=[];unis=[];beams=[];parts=[];bombs=[];booms=[];gcd=0;
  const add=(x,y,w,k)=>{clouds.push({x,y,w,k,t:-1,gone:0,rt:0,fade:1,zt:rr(1.5,4.5),zs:0,zw:0,zd:0,zx:0,img:cloudImg(w,k==='s'?'s':'n'),crk:k==='n'?cloudImg(w,'c'):null})};
- const row=(x,y,n)=>{for(let k=0;k<n;k++)coins.push({x:x+k*14,y,got:0})};
+ const row=(x,y,n)=>{for(let k=0;k<n;k++)coins.push({x:x+k*14,y,got:0,i:coins.length})};
  let x=0,y=128;add(0,y,136,'safe');row(64,y-14,3);x=136;
  while(x<P.L){
   let ny=Math.max(72,Math.min(148,y+[-32,-16,0,16,32][ri(0,4)])),gap=ri(26,ny<y?38:52);
@@ -157,6 +158,7 @@ function build(i){
  pg={bx:fx+110,x:fx+110,by:fy-26,y:fy-26,t:0,f:1};endX=fx+176;
  const types=[];for(let k=0;k<P.uni;k++)types.push(k<P.ch?'c':'s');
  for(let k=types.length-1;k>0;k--){const j=ri(0,k);[types[k],types[j]]=[types[j],types[k]]}
+ if(takenPh!==i){taken=new Set();takenPh=i}for(const c of coins)if(taken.has(c.i))c.got=1;   // moedas já pegas nesta fase não voltam
  types.forEach((tp,k)=>{const hx=320+(k+.5)*(P.L-300)/P.uni+rr(-15,15),by=rr(16,50);unis.push({tp,hx,x:hx,y:by,by,pc:rr(1.5,3.5),vx:(sr()<.5?-1:1)*rr(24,38),f:1,s:'fly',st:0,cd:rr(1,P.cd),ph:sr()*6,ax:1,ay:0})});
  pl={x:40,y:113,vx:0,vy:0,f:1,g:0,dj:1,fl:0,sh:0,fly:0,cy:0,jb:0,inv:0,dead:0,zap:0,an:0};
  got=0;hearts=3;cam=0;banner=2.6;
@@ -202,7 +204,7 @@ function zap(){pl.why='Choque da nuvem de raio!';pl.dead=1;pl.zap=1.3;pl.vy=-170
 const mouth=u=>[u.f>0?u.x+25.5:u.x+1.5,u.y+8.5];
 function upP(dt){
  const p=pl;p.inv-=dt;p.zap-=dt;p.an+=dt;p.sh-=dt;p.fly-=dt;if(p.fly>0){p.fl=.1;if(Math.random()<.4)parts.push({x:p.x+4,y:p.y+12,vx:(Math.random()-.5)*20,vy:20,l:.4,c:Math.random()<.5?'#fff':'#ffe14f',gr:0})}
- if(p.dead){p.vy=Math.min(p.vy+800*dt,420);p.y+=p.vy*dt;if(p.y>H+24){st='dead';snd('hurt')}return}
+ if(p.dead){p.vy=Math.min(p.vy+800*dt,420);p.y+=p.vy*dt;if(p.y>H+24){st='dead';bank+=got;got=0;save();snd('hurt')}return}
  const dir=K.r-K.l,a=p.g?900:650,tg=dir*100;if(dir)p.f=dir;
  p.vx=p.vx<tg?Math.min(tg,p.vx+a*dt):Math.max(tg,p.vx-a*dt);
  p.cy=p.g?.1:p.cy-dt;p.jb-=dt;if(K.jp){p.jb=.13;K.jp=0}
@@ -268,8 +270,8 @@ function update(dt){
     snd('boom');booms.push({x:b.x+3,y:b.y+4,t:0});burst(b.x+3,b.y+4,22,['#ffe14f','#ff9f3f','#fff','#ff4f6d'],110,.45);
     if(!pl.dead&&Math.hypot(pl.x+4-b.x-3,pl.y+8-b.y-4)<20)hurt();}}}
   bombs=bombs.filter(b=>!b.dead);for(const o of booms)o.t+=dt;booms=booms.filter(o=>o.t<.3);
-  for(const c of coins)if(!c.got&&Math.abs(pl.x+4-c.x-3)<8&&Math.abs(pl.y+7-c.y-3)<11){c.got=1;got++;snd('coin');burst(c.x+3,c.y+3,6,['#ffd23f','#fff6b0'],40,.35)}
-  if(!pl.dead&&hit({x:pg.x+3,y:pg.y+3,w:19,h:13},pbox())){st='clear';clearT=0;bank+=got;got=0;save();snd('plim');setTimeout(()=>snd('plim2'),130);burst(pg.x+12,pg.y+8,30,RB.concat(['#fff']),90,1,40)}
+  for(const c of coins)if(!c.got&&Math.abs(pl.x+4-c.x-3)<8&&Math.abs(pl.y+7-c.y-3)<11){c.got=1;got++;taken.add(c.i);snd('coin');burst(c.x+3,c.y+3,6,['#ffd23f','#fff6b0'],40,.35)}
+  if(!pl.dead&&hit({x:pg.x+3,y:pg.y+3,w:19,h:13},pbox())){st='clear';clearT=0;bank+=got;got=0;takenPh=-1;save();snd('plim');setTimeout(()=>snd('plim2'),130);burst(pg.x+12,pg.y+8,30,RB.concat(['#fff']),90,1,40)}
   banner-=dt;
  }
  if(pg){pg.t+=dt;const nx=pg.bx+Math.sin(pg.t*1.1)*22;if(Math.abs(nx-pg.x)>.001)pg.f=nx>pg.x?1:-1;pg.x=nx;pg.y=pg.by+Math.sin(pg.t*2.6)*4-(st==='clear'?Math.min(40,clearT*30):0)}
