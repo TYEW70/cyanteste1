@@ -121,7 +121,7 @@ const STARS=Array.from({length:40},(_,i)=>[(i*73)%W,(i*41)%110,i%3]);
 
 function build(i){
  P=PH[i];seed=7+i*4099;clouds=[];coins=[];unis=[];beams=[];parts=[];bombs=[];booms=[];gcd=0;
- const add=(x,y,w,k)=>{clouds.push({x,y,w,k,t:-1,gone:0,rt:0,fade:1,img:cloudImg(w,k==='s'?'s':'n'),crk:k==='n'?cloudImg(w,'c'):null})};
+ const add=(x,y,w,k)=>{clouds.push({x,y,w,k,t:-1,gone:0,rt:0,fade:1,zt:rr(.8,3),zs:0,zw:0,zd:0,zx:0,img:cloudImg(w,k==='s'?'s':'n'),crk:k==='n'?cloudImg(w,'c'):null})};
  const row=(x,y,n)=>{for(let k=0;k<n;k++)coins.push({x:x+k*14,y,got:0})};
  let x=0,y=128;add(0,y,136,'safe');row(64,y-14,3);x=136;
  while(x<P.L){
@@ -146,7 +146,7 @@ function start(i){ph=i;build(i);st='play';K.jp=0}
 
 /* ---------- SOM ---------- */
 let ac=null;function unlock(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume().catch(()=>{})}
-const SN={jump2:['square',520,980,.13,.05],poop:['square',120,55,.2,.07],boom:['sawtooth',220,35,.4,.1],jump:['square',320,640,.12,.06],coin:['square',988,1480,.1,.05],hurt:['sawtooth',320,70,.32,.08],zap:['sawtooth',1200,50,.5,.08],laser:['triangle',1400,260,.4,.07],charge:['triangle',180,520,.35,.04],dash:['square',600,200,.25,.04],crack:['square',140,50,.18,.05],plim:['sine',1568,1568,.35,.14],plim2:['sine',2093,2093,.5,.14]};
+const SN={bolt:['sawtooth',900,90,.28,.05],warn:['square',1500,1500,.05,.02],jump2:['square',520,980,.13,.05],poop:['square',120,55,.2,.07],boom:['sawtooth',220,35,.4,.1],jump:['square',320,640,.12,.06],coin:['square',988,1480,.1,.05],hurt:['sawtooth',320,70,.32,.08],zap:['sawtooth',1200,50,.5,.08],laser:['triangle',1400,260,.4,.07],charge:['triangle',180,520,.35,.04],dash:['square',600,200,.25,.04],crack:['square',140,50,.18,.05],plim:['sine',1568,1568,.35,.14],plim2:['sine',2093,2093,.5,.14]};
 function snd(n){if(!ac)return;try{const s=SN[n],t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type=s[0];o.frequency.setValueAtTime(s[1],t);o.frequency.exponentialRampToValueAtTime(s[2],t+s[3]);g.gain.setValueAtTime(s[4],t);g.gain.exponentialRampToValueAtTime(.001,t+s[3]);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+s[3])}catch(e){}}
 
 /* ---------- ENTRADA ---------- */
@@ -169,7 +169,7 @@ document.querySelectorAll('.pad button').forEach(b=>{const k=b.dataset.k,off=()=
 const hit=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
 const pbox=()=>({x:pl.x,y:pl.y,w:8,h:15});
 function burst(x,y,n,cols,sp,life,gr=0){for(let i=0;i<n;i++){const a=Math.random()*6.28,v=Math.random()*sp;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:life*(.5+Math.random()*.5),c:cols[i%cols.length],gr})}}
-function hurt(){if(pl.inv>0||pl.dead)return;hearts--;snd('hurt');pl.inv=1.4;pl.vy=-200;burst(pl.x+4,pl.y+7,10,['#fff','#ff4f6d'],60,.5);if(hearts<=0){pl.dead=1;pl.vx=0;pl.why='Os unicornios te pegaram!'}}
+function hurt(){if(pl.inv>0||pl.dead)return;hearts--;snd('hurt');pl.inv=1.4;pl.vy=-200;burst(pl.x+4,pl.y+7,10,['#fff','#ff4f6d'],60,.5);if(hearts<=0){pl.dead=1;pl.vx=0;pl.why='Os perigos do ceu te pegaram!'}}
 function zap(){pl.why='Choque da nuvem de raio!';pl.dead=1;pl.zap=1.3;pl.vy=-170;pl.vx=0;hearts=0;snd('zap');burst(pl.x+4,pl.y+14,16,['#fff36b','#fff'],90,.5)}
 const mouth=u=>[u.f>0?u.x+25.5:u.x+1.5,u.y+8.5];
 function upP(dt){
@@ -211,10 +211,21 @@ function upU(u,dt){
   if(Math.abs(hx)<=1&&Math.abs(vy)<1){u.s='fly';u.vx=u.f*Math.abs(u.vx);u.cd=P.cd*rr(.8,1.2)}}
  if(!pl.dead&&hit({x:u.x+4,y:u.y+4,w:18,h:12},pbox()))hurt();
 }
+const boltBox=c=>c.zd?{x:c.x-72,y:c.y+2,w:72,h:7}:{x:c.zx-3,y:c.y-86,w:7,h:84};
+function drawBolt(c){const warn=c.zs===1,L=c.zd?72:84;
+ if(warn){if((T*14|0)%2)return;ctx.fillStyle='rgba(255,243,107,.55)';for(let t=4;t<L;t+=6)c.zd?ctx.fillRect(c.x-t,c.y+5,2,1):ctx.fillRect(Math.round(c.zx),c.y-4-t,1,2);
+  ctx.fillStyle='#fff36b';for(let i=0;i<3;i++)ctx.fillRect(Math.round((c.zd?c.x:c.zx)+(Math.random()-.5)*6),Math.round((c.zd?c.y+5:c.y-3)+(Math.random()-.5)*6),1,1);return}
+ const ph2=(T*60|0)%12;for(let t=0;t<L;t++){const z=Math.abs((t+ph2)%12-6)-3;
+  ctx.fillStyle='#fff36b';c.zd?ctx.fillRect(c.x-2-t,c.y+3+z,1,4):ctx.fillRect(Math.round(c.zx)-1+z,c.y-4-t,4,1);
+  ctx.fillStyle='#fff';c.zd?ctx.fillRect(c.x-2-t,c.y+4+z,1,2):ctx.fillRect(Math.round(c.zx)+z,c.y-4-t,2,1)}}
 function segDist(px,py,b,len){const t=Math.max(0,Math.min(len,(px-b.ox)*b.dx+(py-b.oy)*b.dy));return Math.hypot(px-(b.ox+b.dx*t),py-(b.oy+b.dy*t))}
 function update(dt){
  if(st==='play'){
   upP(dt);
+  for(const c of clouds){if(c.k!=='s'||c.x+c.w<cam-40||c.x>cam+W+40)continue;   // nuvens de raio disparam raios para cima ou para trás
+   if(!c.zs){c.zt-=dt;if(c.zt<=0){c.zs=1;c.zw=0;c.zd=Math.random()<.55?0:1;c.zx=c.x+c.w*(.25+Math.random()*.5);snd('warn')}}
+   else{c.zw+=dt;if(c.zs===1&&c.zw>.7){c.zs=2;c.zw=0;snd('bolt')}
+    if(c.zs===2){if(!pl.dead&&hit(boltBox(c),pbox()))hurt();if(c.zw>.35){c.zs=0;c.zt=rr(1.6,3.2)-ph*.15}}}}
   for(const c of clouds){if(c.k!=='n')continue;c.fade=Math.min(1,c.fade+dt*2);
    if(!c.gone&&c.t>=0){c.t+=dt;if(c.t>=P.dec){c.gone=1;c.rt=5;snd('crack');for(let i=0;i<c.w;i+=8)burst(c.x+i,c.y+4,2,['#fff','#dde6ff'],40,.6,120)}}
    else if(c.gone){c.rt-=dt;if(c.rt<=0&&!(pl.x+8>c.x&&pl.x<c.x+c.w&&pl.y+15>c.y-6&&pl.y<c.y+14)){c.gone=0;c.t=-1;c.fade=0}}}
@@ -260,6 +271,7 @@ function draw(){
   if(c.k==='n'&&c.t>=0){const q=c.t/P.dec;if(q>.5)ox=Math.round((Math.random()-.5)*q*4)}
   ctx.globalAlpha=c.fade;ctx.drawImage(c.img,c.x-3+ox,c.y-5);
   if(c.crk&&c.t>=0){ctx.globalAlpha=Math.min(1,c.t/P.dec*1.4)*c.fade;ctx.drawImage(c.crk,c.x-3+ox,c.y-5)}ctx.globalAlpha=1;
+  if(c.k==='s'&&c.zs)drawBolt(c);
   if(c.k==='s'&&((T*7+c.x*.1)%3)<1.3){ctx.fillStyle='#fff36b';for(let b=0;b<2;b++){let px=Math.round(c.x+8+Math.random()*(c.w-16)),py=c.y+12;for(let s=0;s<7;s++){ctx.fillRect(px,py,2,2);px+=(s%2?2:-2);py+=2}}
    for(let i=0;i<3;i++)ctx.fillRect(Math.round(c.x+Math.random()*c.w),c.y-4-Math.round(Math.random()*4),1,1)}}
  for(const c of coins){if(c.got)continue;const s=Math.abs(Math.cos(T*4+c.x*.05));const w=Math.max(2,Math.round(9*s));ctx.drawImage(COIN,Math.round(c.x+(9-w)/2),Math.round(c.y+Math.sin(T*3+c.x)*1.5),w,9)}
