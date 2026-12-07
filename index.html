@@ -121,7 +121,7 @@ const STARS=Array.from({length:40},(_,i)=>[(i*73)%W,(i*41)%110,i%3]);
 
 function build(i){
  P=PH[i];seed=7+i*4099;clouds=[];coins=[];unis=[];beams=[];parts=[];bombs=[];booms=[];gcd=0;
- const add=(x,y,w,k)=>{clouds.push({x,y,w,k,t:-1,gone:0,rt:0,fade:1,zt:rr(.8,3),zs:0,zw:0,zd:0,zx:0,img:cloudImg(w,k==='s'?'s':'n'),crk:k==='n'?cloudImg(w,'c'):null})};
+ const add=(x,y,w,k)=>{clouds.push({x,y,w,k,t:-1,gone:0,rt:0,fade:1,zt:rr(1.5,4.5),zs:0,zw:0,zd:0,zx:0,img:cloudImg(w,k==='s'?'s':'n'),crk:k==='n'?cloudImg(w,'c'):null})};
  const row=(x,y,n)=>{for(let k=0;k<n;k++)coins.push({x:x+k*14,y,got:0})};
  let x=0,y=128;add(0,y,136,'safe');row(64,y-14,3);x=136;
  while(x<P.L){
@@ -196,7 +196,7 @@ function upU(u,dt){
  if(u.s==='fly'){
   u.x+=u.vx*dt;if(u.x>u.hx+50)u.vx=-Math.abs(u.vx);if(u.x<u.hx-50)u.vx=Math.abs(u.vx);u.f=u.vx>0?1:-1;
   u.y+=(u.by+Math.sin(u.ph*2)*6-u.y)*Math.min(1,dt*3);u.cd-=dt;
-  u.pc-=dt;if(u.pc<=0&&!pl.dead&&Math.abs(dx)<190&&u.x-cam>-6&&u.x-cam<W-20){u.pc=rr(2.4,4.2)-ph*.2;bombs.push({x:u.f>0?u.x+4:u.x+20,y:u.y+12,vx:-u.f*25,vy:10,t:0});snd('poop');burst(u.f>0?u.x+5:u.x+21,u.y+13,5,['#fff','#ffe14f'],25,.3)} // estrela sai do bumbum (atrás)
+  u.pc-=dt;if(u.pc<=0&&!pl.dead&&Math.abs(dx)<26&&pcy>u.y+14){u.pc=rr(1.4,2.4)-ph*.1;bombs.push({x:u.f>0?u.x+4:u.x+20,y:u.y+12,vx:-u.f*25,vy:10,t:0});snd('poop');burst(u.f>0?u.x+5:u.x+21,u.y+13,5,['#fff','#ffe14f'],25,.3)} // estrela sai do bumbum (atrás), só quando o anjinho está embaixo
   if(u.cd<=0&&gcd<=0&&!unis.some(o=>o!==u&&o.s!=='fly')&&!pl.dead&&Math.abs(dx)<170&&u.x-cam>-6&&u.x-cam<W-20){u.s=u.tp==='s'?'aim':'wind';u.st=0;u.f=dx>0?1:-1;snd('charge');gcd=1.1}
  }else if(u.s==='aim'){u.f=dx>0?1:-1;
   if(u.st<.5){const m=mouth(u),ax=pcx-m[0],ay=pcy-m[1],l=Math.hypot(ax,ay)||1;u.ax=ax/l;u.ay=ay/l;if(u.ax*u.f<.15){u.ax=.15*u.f;const n=Math.hypot(u.ax,u.ay);u.ax/=n;u.ay/=n}}
@@ -222,10 +222,10 @@ function segDist(px,py,b,len){const t=Math.max(0,Math.min(len,(px-b.ox)*b.dx+(py
 function update(dt){
  if(st==='play'){
   upP(dt);
-  for(const c of clouds){if(c.k!=='s'||c.x+c.w<cam-40||c.x>cam+W+40)continue;   // nuvens de raio disparam raios para cima ou para trás
-   if(!c.zs){c.zt-=dt;if(c.zt<=0){c.zs=1;c.zw=0;c.zd=Math.random()<.55?0:1;c.zx=c.x+c.w*(.25+Math.random()*.5);snd('warn')}}
+  for(const c of clouds){if(c.k!=='s'||c.x+c.w<cam-40||c.x>cam+W+40)continue;   // nuvens de raio disparam raios só para cima
+   if(!c.zs){c.zt-=dt;if(c.zt<=0){c.zs=1;c.zw=0;c.zd=0;c.zx=c.x+c.w*(.25+Math.random()*.5);snd('warn')}}
    else{c.zw+=dt;if(c.zs===1&&c.zw>.7){c.zs=2;c.zw=0;snd('bolt')}
-    if(c.zs===2){if(!pl.dead&&hit(boltBox(c),pbox()))hurt();if(c.zw>.35){c.zs=0;c.zt=rr(1.6,3.2)-ph*.15}}}}
+    if(c.zs===2){if(!pl.dead&&hit(boltBox(c),pbox()))hurt();if(c.zw>.35){c.zs=0;c.zt=rr(3.5,6)-ph*.2}}}}
   for(const c of clouds){if(c.k!=='n')continue;c.fade=Math.min(1,c.fade+dt*2);
    if(!c.gone&&c.t>=0){c.t+=dt;if(c.t>=P.dec){c.gone=1;c.rt=5;snd('crack');for(let i=0;i<c.w;i+=8)burst(c.x+i,c.y+4,2,['#fff','#dde6ff'],40,.6,120)}}
    else if(c.gone){c.rt-=dt;if(c.rt<=0&&!(pl.x+8>c.x&&pl.x<c.x+c.w&&pl.y+15>c.y-6&&pl.y<c.y+14)){c.gone=0;c.t=-1;c.fade=0}}}
@@ -236,8 +236,7 @@ function update(dt){
    for(const c of clouds)if(!c.gone&&b.x+6>c.x+2&&b.x<c.x+c.w-2&&oy+7<=c.y+2&&b.y+7>=c.y){c0=c;break}
    if(c0||(!pl.dead&&hit({x:b.x,y:b.y,w:7,h:7},pbox()))||b.y>H+10){b.dead=1;if(b.y<=H+10){
     snd('boom');booms.push({x:b.x+3,y:b.y+4,t:0});burst(b.x+3,b.y+4,22,['#ffe14f','#ff9f3f','#fff','#ff4f6d'],110,.45);
-    if(!pl.dead&&Math.hypot(pl.x+4-b.x-3,pl.y+8-b.y-4)<20)hurt();
-    if(c0&&c0.k==='n')c0.t=Math.min(P.dec*.95,Math.max(c0.t,0)+P.dec*.35)}}}
+    if(!pl.dead&&Math.hypot(pl.x+4-b.x-3,pl.y+8-b.y-4)<20)hurt();}}}
   bombs=bombs.filter(b=>!b.dead);for(const o of booms)o.t+=dt;booms=booms.filter(o=>o.t<.3);
   for(const c of coins)if(!c.got&&Math.abs(pl.x+4-c.x-3)<8&&Math.abs(pl.y+7-c.y-3)<11){c.got=1;got++;snd('coin');burst(c.x+3,c.y+3,6,['#ffd23f','#fff6b0'],40,.35)}
   if(!pl.dead&&hit({x:pg.x+3,y:pg.y+3,w:19,h:13},pbox())){st='clear';clearT=0;bank+=got;got=0;snd('plim');setTimeout(()=>snd('plim2'),130);burst(pg.x+12,pg.y+8,30,RB.concat(['#fff']),90,1,40)}
